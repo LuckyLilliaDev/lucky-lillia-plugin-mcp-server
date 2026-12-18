@@ -27,7 +27,9 @@ export const Config: Schema<Config> = Schema.object({
 }).description(
   'MCP 地址：`http://<WebUI 地址>/i/<实例名>/api/mcp`（用实例管理器时，默认实例名是 default），'
   + '或者 `http://<WebUI 地址>/api/mcp`（不用实例管理器时）。只接受 POST，用 WebUI 的登录鉴权：'
-  + '请求头 `X-Webui-Token` 写 WebUI 密码的 SHA-256 十六进制值。例如 Claude Code：'
+  + '请求头 `X-Webui-Token` 写 WebUI 密码的 SHA-256：密码按 UTF-8 编码算 SHA-256，64 位小写十六进制，不加盐，'
+  + '如 `printf %s \'你的密码\' | sha256sum`（不要用 echo，会多一个换行；PowerShell、Node 的算法见上方“接入 Claude Code”）。'
+  + '插件设置页上的命令已自动填好。Token 填错也算一次密码错误，连续错 4 次 WebUI 锁定 1 小时。例如 Claude Code：'
   + '`claude mcp add --transport http lillia http://<WebUI 地址>/i/default/api/mcp --header "X-Webui-Token: <哈希>"`。'
   + '这个值等同于 WebUI 管理员权限，只给自己的客户端用；改了 WebUI 密码要重新配置。调用者按机器人主人对待。',
 )

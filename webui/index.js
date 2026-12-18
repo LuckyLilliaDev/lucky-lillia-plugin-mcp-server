@@ -20,6 +20,14 @@ function tokenOf(ctx) {
   }
 }
 
+/** Working out the token by hand: the WebUI keeps sha256(UTF-8 password) as lowercase hex, unsalted */
+const HASH_COMMANDS = [
+  ['Linux / Git Bash', "printf %s '你的密码' | sha256sum"],
+  ['macOS', "printf %s '你的密码' | shasum -a 256"],
+  ['PowerShell', "-join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('你的密码')) | ForEach-Object { $_.ToString('x2') })"],
+  ['Node.js', `node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" '你的密码'`],
+]
+
 const commandOf = (url, token) => `claude mcp add --transport http ${SERVER_NAME} ${url} --header "X-Webui-Token: ${token}"`
 
 /** navigator.clipboard needs https or localhost; a LAN address over http gets the old way */
@@ -54,6 +62,21 @@ const codeStyle = {
   userSelect: 'all',
 }
 
+function TokenHelp() {
+  return h('details', { className: 'text-xs text-theme-muted' },
+    h('summary', { style: { cursor: 'pointer' } }, 'Token 是怎么来的？自己计算'),
+    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 } },
+      h('div', null,
+        'Token 就是 WebUI 密码的 SHA-256：密码按 UTF-8 编码后算 SHA-256，写成 64 位小写十六进制，不加盐。'
+        + '上面的命令已经用这个浏览器的登录自动填好，一般不用自己算；要在别处配置（脚本、其他 MCP 客户端）时可以这样算，把“你的密码”换成 WebUI 密码：'),
+      ...HASH_COMMANDS.map(([label, command]) => h('div', { key: label },
+        h('div', { style: { marginBottom: 4 } }, label),
+        h('code', { className: 'text-theme', style: { ...codeStyle, background: 'var(--fill-quiet, rgba(127,127,127,0.12))' } }, command))),
+      h('div', null,
+        '注意：不要用 echo，它会在末尾多一个换行，算出来就不对了；算好后可以点上面的“显示哈希”对照。'
+        + 'Token 填错也算一次密码错误，连续错 4 次 WebUI 会锁定 1 小时。改了 WebUI 密码，Token 也跟着变，要重新添加。')))
+}
+
 function ConnectCard() {
   const ctx = usePluginContext()
   const [shown, setShown] = useState(false)
@@ -78,7 +101,8 @@ function ConnectCard() {
       h('button', { type: 'button', className: 'btn-glass text-xs', onClick: copy, disabled: !token }, '复制命令'),
       h('button', { type: 'button', className: 'btn-glass text-xs', onClick: () => setShown(!shown), disabled: !token }, shown ? '隐藏哈希' : '显示哈希'),
       h('span', { className: 'text-xs text-theme-muted' }, `地址：${url}`)),
-    token ? null : h('div', { className: 'text-xs text-red-500' }, '没读到这个浏览器的 WebUI 登录，刷新页面后再试'))
+    token ? null : h('div', { className: 'text-xs text-red-500' }, '没读到这个浏览器的 WebUI 登录，刷新页面后再试'),
+    h(TokenHelp))
 }
 
 function Editor({ value, onChange, schema, errors }) {
