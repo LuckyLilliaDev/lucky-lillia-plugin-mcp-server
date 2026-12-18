@@ -1,43 +1,83 @@
 {
   "name": "@luckylillia-dev/plugin-mcp-server",
   "version": "0.1.0",
-  "description": "把机器人的 AI 工具通过 MCP 提供给 Claude Code 等客户端",
+  "description": "Expose the bot's AI tools to MCP clients such as Claude Code, behind the WebUI login",
   "author": "LuckyLilliaDev",
+  "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
-    "lib"
+    "lib",
+    "webui"
   ],
+  "engines": {
+    "node": ">=22.15"
+  },
   "keywords": [
-    "luckylillia-plugin"
+    "luckylillia-plugin",
+    "mcp",
+    "model-context-protocol",
+    "ai-tools"
   ],
   "scripts": {
     "build": "tsc -p .",
+    "check": "tsc -p . --noEmit",
     "dev": "tsc -p . --watch",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@luckylillia-dev/plugin-sdk": "^1.3.0"
+    "@luckylillia-dev/plugin-sdk": "^1.2.0"
   },
   "devDependencies": {
     "@cordisjs/plugin-timer": "^1.1.4",
-    "@luckylillia-dev/plugin-sdk": "^1.3.0",
+    "@hono/node-server": "^2.1.1",
+    "@luckylillia-dev/plugin-sdk": "^1.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@satorijs/element": "^3.2.0",
     "@satorijs/protocol": "^1.7.0",
+    "@types/node": "^24.12.4",
     "cordis": "4.0.0-rc.11",
+    "hono": "^4.13.5",
     "schemastery": "^3.18.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.11"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "llbot": {
-    "description": "把机器人的 AI 工具通过 MCP 提供给 Claude Code 等客户端",
-    "category": "chat",
-    "icon": "puzzle",
+    "title": {
+      "zh": "MCP 服务",
+      "en": "MCP Server"
+    },
+    "description": {
+      "zh": "把机器人的 AI 工具（QQ 群管理、QQ 空间、B 站、GitHub 等插件提供的工具）通过 MCP 提供给 Claude Code 等客户端，用 WebUI 的登录鉴权，调用者按主人对待。",
+      "en": "Exposes the bot's AI tools (QQ group management, Qzone, Bilibili, GitHub and other plugins' tools) to MCP clients such as Claude Code. Authenticated with the WebUI login; callers count as the owner."
+    },
+    "category": "tool",
+    "icon": "network",
     "service": {
       "required": [
-        "bots",
-        "commands"
-      ]
-    }
+        "tools",
+        "webuiServer"
+      ],
+      "optional": [
+        "http"
+      ],
+      "labels": {
+        "tools": "AI 工具"
+      }
+    },
+    "webui": "webui/index.js"
   }
 }
