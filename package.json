@@ -4,6 +4,10 @@
   "description": "Expose the bot's AI tools to MCP clients such as Claude Code, behind the WebUI login",
   "author": "LuckyLilliaDev",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LuckyLilliaDev/lucky-lillia-plugin-mcp-server.git"
+  },
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
