@@ -46,9 +46,17 @@ export function apply(ctx: Context, config: Config) {
     filter: () => toolFilter(state.current),
     outputLimit: () => state.current.outputLimit,
     fetchImage: (url, signal) => {
-      const http = ctx.get('http')
-      if (!http) throw new Error('没有 http 服务')
-      return downloadImage((target, init) => http.fetch(target, init), url, signal)
+      const http = ctx.get('std:http')
+      if (!http) throw new Error('没有 std:http 服务')
+      return downloadImage(
+        (target, init) => http(target, {
+          headers: init?.headers instanceof Headers ? Object.fromEntries(init.headers.entries()) : (init?.headers as Record<string, string> | undefined),
+          redirect: init?.redirect,
+          signal: init?.signal ?? undefined,
+        }),
+        url,
+        signal,
+      )
     },
     logger: { info: text => logger.info(text), debug: text => logger.debug(text) },
   })

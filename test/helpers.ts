@@ -82,12 +82,16 @@ export interface Env {
 
 export async function setup(config?: Partial<Config>): Promise<Env> {
   const app = await createTestApp()
+  const toolsKey = app.ctx[Context.isolate].tools
+  if (toolsKey) await app.ctx.reflect.store[toolsKey]?.ctx?.fiber?.dispose()
   await app.ctx.plugin(FakeTools)
   await app.ctx.plugin(FakeWebui)
   await until(() => app.ctx.get('tools') && app.ctx.get('webuiServer'))
   const tools = app.ctx.get('tools') as unknown as FakeTools
   const webui = app.ctx.get('webuiServer') as unknown as FakeWebui
-  const fiber = await app.ctx.plugin(plugin, config as Config)
+  const rawFiber = app.ctx.use(plugin, config as Config)
+  await rawFiber
+  const fiber = { update: rawFiber.update.bind(rawFiber), dispose: rawFiber.dispose.bind(rawFiber) } as any
   await until(() => webui.routes.has('/api/mcp'))
   const handler = () => webui.routes.get('/api/mcp')!.handler
   const request = ({ path = '/api/mcp', ...init }: RequestInit & { path?: string }) => Promise.resolve(handler().fetch(new Request(BASE + path, init)))
