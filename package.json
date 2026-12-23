@@ -1,6 +1,6 @@
 {
   "name": "@luckylillia-dev/plugin-mcp-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Expose the bot's AI tools to MCP clients such as Claude Code, behind the WebUI login",
   "author": "LuckyLilliaDev",
   "license": "MIT",
@@ -20,7 +20,8 @@
   },
   "files": [
     "lib",
-    "webui"
+    "webui",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22.15"
